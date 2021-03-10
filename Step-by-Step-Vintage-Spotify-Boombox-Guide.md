@@ -35,7 +35,7 @@ Note: This works for WPA-secured wifi networks, which should be the vast majorit
 
 ## Install Phoniebox for Buster (one line script)
 
-The script asks you, if you want Spotify enabled or not. There is only one script now. Copy into your terminal.
+The script asks you, if you want Spotify enabled or not (Get your Spotify API credentials from https://mopidy.com/ext/spotify/ you will need them for the install). There is only one script now. Copy it into your terminal.
 I have changed the address of the repo to point to this repo.
 
 ~~~
