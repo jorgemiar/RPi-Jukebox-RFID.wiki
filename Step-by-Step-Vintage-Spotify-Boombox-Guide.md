@@ -161,7 +161,7 @@ Connect the PN532 RFID reader to the GPIO pins
 
 Go to RPi-Jukebox-RFID/components/rfid-reader/PN532/
 
-Run the `setup_pn532.sh` script or follow the manual steps:
+Run the `setup_pn532.sh` script (recommended) or follow the manual steps:
 
 1. Activate the I2C interface of the Raspberry Pi
     - `sudo raspi-config`
