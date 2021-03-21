@@ -93,15 +93,110 @@ Save the changes with `Ctrl & O` then `Enter` then `Ctrl & X`.
 
 ## Wiring & Configuration
 
+
 ### WM8960 Sound Card
 #### Wiring
 
+Plug the unit into the GPIO Pins.
+
+The soundcard will use the following pins:
+
+```
+GPIO	Pin	WM8960 Hi-Fi Sound Card
+2	3	I2C_SDA P_SDA
+3	5	I2C_SCL P_SCL
+18	12	I2S_CLK P18
+19	35	I2S_LRCLK P19
+20	38	I2S_ADC
+21	40	I2S_DAC
+```
+This sound card provides a male gpio header so you can connect jumper wires as it if was the normal raspberry pi gpio header. When connecting multiple buttons, make sure you don't use GPIO pins which are already in use by the soundcard.
+
+The only additional wiring will be the speakers to the speaker terminals.
+
 #### Config
+
+Install the waveshare audio HAT driver:
+
+```
+git clone https://github.com/waveshare/WM8960-Audio-HAT
+cd WM8960-Audio-HAT
+sudo ./install.sh 
+sudo reboot
+```
+
+Inside the root /etc/ folder (`cd /etc`), edit the audio_output field in mpd.conf (`sudo nano mpd.conf`) so that it has the following:
+
+```
+audio_output {
+        type            "alsa"
+        name            "WM8960 HiFi HAT"
+        device          "hw:CARD=wm8960soundcard,DEV=0" # optional
+        mixer_type      "hardware"      # optional
+        mixer_device    "hw:CARD=wm8960soundcard"       # optional
+        mixer_control   "Master"                # optional
+        mixer_index     "0"             # optional
+}
+```
+
+Inside the RPi-Jukebox-RFID settings folder, make sure `AudioiFaceName` is set to Master inside the global.conf and AudioiFaceName files. The VolumeManager should be mpd inside global.conf .
+
 
 ### PN532 RFID/NFC Reader Config
 #### Wiring
 
+It has been tested with the I2C interface. Using SPI might work as well, but it has not been tested.
+
+Connect the PN532 RFID reader to the GPIO pins
+
+    | PN532 | Raspberry Pi | Raspi Pins |
+    | ----- | ------------ | ---------- |
+    | 5V    | 5V           |     4      |
+    | GND   | GND          |     6      |
+    | SDA   | GPIO 2 (SDA) |     3      |
+    | SCL   | GPIO 3 (SCL) |     5      |
+
+
 #### Config
+
+Go to RPi-Jukebox-RFID/components/rfid-reader/PN532/
+
+Run the `setup_pn532.sh` script or follow the manual steps:
+
+1. Activate the I2C interface of the Raspberry Pi
+    - `sudo raspi-config`
+    - Select "5 Interfacing Options" -> I2C -> yes
+    - or instead of using the UI, here is the CLI command:
+        `sudo raspi-config nonint do_i2c 0`
+
+2. Install I2C tools
+    - `sudo apt-get install i2c-tools`
+
+3. Check that the reader is found trough I2C
+    - check `sudo i2cdetect -y 1`
+    - output should look like this:
+
+
+                 0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
+            00:          -- -- -- -- -- -- -- -- -- -- -- -- -- 
+            10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+            20: -- -- -- -- 24 -- -- -- -- -- -- -- -- -- -- -- 
+            30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+            40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+            50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+            60: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+            70: -- -- -- -- -- -- -- -- 
+
+    - if the table is empty, try switching I2C off and on again in raspi-config or reboot
+
+4. Configure experimental reader
+   - `cd scripts`
+   - `cp Reader.py.experimental Reader.py`
+   - Run `python3 RegisterDevice.py`
+   - Select 2 (PN532)
+
+5. Restart the phoniebox-rfid-reader service
+   - `sudo systemctl restart phoniebox-rfid-reader.service`
 
 
 
